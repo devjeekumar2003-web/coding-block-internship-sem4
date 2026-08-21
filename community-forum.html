@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Annex — Community Discussion Forum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2321;
+    --ink-soft:#2C3532;
+    --paper:#FBFAF6;
+    --paper-dim:#F1EFE6;
+    --line:#DEDACB;
+    --teal:#2F6F63;
+    --teal-dark:#1F4B43;
+    --gold:#C08A28;
+    --gold-dark:#8A6112;
+    --coral:#B4472F;
+    --coral-dark:#7C2F1E;
+    --muted:#6E6B5E;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(28,35,33,.06);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  ::selection{background:var(--gold);color:var(--paper);}
+
+  /* ---------- HEADER ---------- */
+  header.topbar{
+    background:var(--ink);color:var(--paper);
+    display:flex;align-items:center;gap:20px;
+    padding:12px 24px;position:sticky;top:0;z-index:50;
+    border-bottom:3px solid var(--gold);
+  }
+  .logo{font-family:'Fraunces',serif;font-weight:600;font-size:21px;letter-spacing:.3px;display:flex;align-items:center;gap:8px;}
+  .logo .mark{width:22px;height:22px;border:2px solid var(--gold);border-radius:3px;display:inline-block;position:relative;}
+  .logo .mark::after{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px;background:var(--gold);box-shadow:0 5px 0 var(--gold);}
+  .searchwrap{flex:1;max-width:420px;position:relative;}
+  .searchwrap input{width:100%;padding:8px 12px 8px 34px;border-radius:20px;border:1px solid #3d4744;background:#2A322F;color:var(--paper);font-size:13.5px;}
+  .searchwrap input::placeholder{color:#9AA39D;}
+  .searchwrap svg{position:absolute;left:11px;top:9px;opacity:.6;}
+  .topnav{display:flex;gap:6px;font-size:13.5px;margin-left:auto;align-items:center;}
+  .topnav .navbtn{padding:7px 12px;border-radius:20px;border:1px solid transparent;color:#D8D4C4;}
+  .topnav .navbtn:hover{background:#2A322F;}
+  .topnav .navbtn.active{background:var(--gold);color:var(--ink);font-weight:600;}
+  .newthread-btn{background:var(--teal);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-size:13.5px;font-weight:600;}
+  .newthread-btn:hover{background:var(--teal-dark);}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid #3d4744;}
+
+  /* ---------- LAYOUT ---------- */
+  .shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px 1fr 240px;gap:22px;padding:22px 24px 60px;}
+  @media (max-width:960px){.shell{grid-template-columns:1fr;} .side-left,.side-right{order:2;}}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+  .panel + .panel{margin-top:16px;}
+  .panel h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-family:'Inter';font-weight:600;}
+
+  .catlist button{display:flex;justify-content:space-between;width:100%;background:none;border:none;padding:7px 8px;border-radius:6px;font-size:13.5px;color:var(--ink-soft);}
+  .catlist button:hover{background:var(--paper-dim);}
+  .catlist button.active{background:var(--teal);color:#fff;}
+  .catlist .count{color:var(--muted);font-size:12px;}
+  .catlist button.active .count{color:#cfe8e1;}
+
+  .tagcloud{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{font-size:11.5px;padding:4px 9px;border-radius:20px;background:var(--paper-dim);color:var(--teal-dark);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;}
+  .tag:hover{border-color:var(--teal);}
+  .tag.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+  .contributor{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;}
+  .contributor .avatar{width:26px;height:26px;font-size:11px;}
+  .contributor .rep{margin-left:auto;color:var(--gold-dark);font-family:'JetBrains Mono';font-size:11.5px;}
+
+  /* ---------- MAIN ---------- */
+  .main-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .main-header h1{font-size:24px;margin:0;font-weight:600;}
+  .main-header .sub{font-size:13px;color:var(--muted);margin-top:3px;}
+  .sortbar{display:flex;gap:6px;font-size:12.5px;}
+  .sortbar button{background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px;color:var(--muted);}
+  .sortbar button.active{border-color:var(--teal);color:var(--teal-dark);font-weight:600;}
+
+  .thread{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;transition:border-color .12s;}
+  .thread:hover{border-color:var(--teal);}
+  .votecol{display:flex;flex-direction:column;align-items:center;gap:2px;width:36px;flex-shrink:0;}
+  .votebtn{width:26px;height:22px;border:none;background:none;color:var(--muted);border-radius:4px;display:flex;align-items:center;justify-content:center;}
+  .votebtn:hover{background:var(--paper-dim);}
+  .votebtn.up.on{color:var(--teal);}
+  .votebtn.down.on{color:var(--coral);}
+  .votecount{font-family:'JetBrains Mono';font-weight:600;font-size:13px;}
+  .threadbody{flex:1;min-width:0;}
+  .threadtitle{font-family:'Fraunces';font-weight:500;font-size:16.5px;margin:0 0 5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .pin-badge{color:var(--gold-dark);font-size:12px;display:inline-flex;align-items:center;gap:3px;}
+  .threadmeta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:7px;}
+  .cat-chip{background:var(--paper-dim);color:var(--teal-dark);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+  .threadsnippet{font-size:13.5px;color:#4b4b44;line-height:1.5;margin:0;}
+  .threadtags{display:flex;gap:5px;margin-top:8px;}
+  .replycount{margin-left:auto;font-family:'JetBrains Mono';font-size:12px;color:var(--muted);white-space:nowrap;}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--muted);}
+  .empty svg{opacity:.35;margin-bottom:10px;}
+
+  /* thread detail */
+  .backlink{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--teal-dark);margin-bottom:14px;font-weight:600;}
+  .op{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+  .op h1{font-size:22px;margin:0 0 10px;}
+  .op .threadmeta{margin-bottom:14px;}
+  .op-content{font-size:14.5px;line-height:1.7;color:#333;}
+  .mdtoolbar{display:flex;gap:4px;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;padding:6px;background:var(--paper-dim);}
+  .mdtoolbar button{background:none;border:none;width:26px;height:26px;border-radius:5px;color:var(--muted);font-size:13px;}
+  .mdtoolbar button:hover{background:#fff;color:var(--ink);}
+  .replyform textarea{width:100%;border:1px solid var(--line);border-radius:0 0 8px 8px;padding:10px;font-family:inherit;font-size:13.5px;resize:vertical;min-height:70px;}
+  .replyform{margin:20px 0;}
+  .postbtn{margin-top:8px;background:var(--teal);color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;}
+  .postbtn:hover{background:var(--teal-dark);}
+
+  .reply{border-left:2px solid var(--line);padding-left:14px;margin-top:14px;}
+  .reply .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+  .replyhead{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:6px;}
+  .replyhead b{color:var(--ink);font-weight:600;}
+  .badge-mini{background:var(--gold);color:#fff;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;}
+  .replyactions{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--muted);align-items:center;}
+  .replyactions button{background:none;border:none;color:var(--muted);display:flex;gap:4px;align-items:center;font-size:12px;}
+  .replyactions button:hover{color:var(--teal-dark);}
+  .replyactions .vc{font-family:'JetBrains Mono';font-weight:600;color:var(--ink);}
+
+  /* profile */
+  .profile-hero{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);}
+  .profile-hero .avatar{width:64px;height:64px;font-size:22px;}
+  .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;}
+  .stat b{display:block;font-family:'Fraunces';font-size:20px;}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  .badgelist{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .badge{display:flex;align-items:center;gap:5px;background:var(--paper-dim);border:1px solid var(--line);padding:5px 10px;border-radius:20px;font-size:12px;color:var(--gold-dark);font-weight:600;}
+
+  /* moderation */
+  .modrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;font-size:13px;background:#fff;}
+  .modrow .flagreason{background:#FBEAF0;color:#993556;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;}
+  .modrow .content{flex:1;color:#4b4b44;}
+  .modactions{display:flex;gap:6px;}
+  .modactions button{border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;}
+  .btn-dismiss{background:var(--paper-dim);color:var(--muted);}
+  .btn-remove{background:var(--coral);color:#fff;}
+
+  /* analytics */
+  .metricgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+  .metric span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  .metric b{display:block;font-family:'Fraunces';font-size:26px;margin-top:4px;}
+  .barchart{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12.5px;}
+  .bar-row .lbl{width:130px;color:var(--ink-soft);flex-shrink:0;}
+  .bar-track{flex:1;background:var(--paper-dim);border-radius:4px;height:14px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--teal);}
+  .bar-val{width:34px;text-align:right;font-family:'JetBrains Mono';color:var(--muted);}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(20,24,22,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;}
+  .modal-bg.open{display:flex;}
+  .modal{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:88vh;overflow:auto;}
+  .modal h2{margin:0 0 4px;font-size:19px;}
+  .modal .subtext{font-size:12.5px;color:var(--muted);margin-bottom:16px;}
+  .modal label{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px;}
+  .modal input[type=text], .modal select, .modal textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-family:inherit;font-size:13.5px;}
+  .modal textarea{min-height:90px;resize:vertical;}
+  .modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+  .btn-secondary{background:var(--paper-dim);border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:13px;color:var(--ink-soft);}
+  .btn-primary{background:var(--teal);border:none;padding:8px 16px;border-radius:20px;font-size:13px;color:#fff;font-weight:600;}
+  .closex{float:right;background:none;border:none;color:var(--muted);font-size:18px;}
+  .chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .chiprow .tag{cursor:pointer;}
+  .premium-box{background:linear-gradient(0deg,var(--paper-dim),var(--paper-dim));border:1px solid var(--gold);border-radius:8px;padding:12px;margin-top:10px;font-size:12.5px;color:var(--gold-dark);}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  .icon{width:15px;height:15px;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><span class="mark"></span>The Annex</div>
+  <div class="searchwrap">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="searchInput" type="text" placeholder="Search threads, tags, people…">
+  </div>
+  <nav class="topnav">
+    <a class="navbtn" data-view="home">Forum</a>
+    <a class="navbtn" data-view="messages">Messages</a>
+    <a class="navbtn" data-view="analytics">Analytics</a>
+    <a class="navbtn" data-view="mod">Moderation</a>
+    <button class="newthread-btn" id="openNewThread">+ New thread</button>
+  </nav>
+  <div class="avatar" id="openProfile" style="cursor:pointer" title="Your profile">RM</div>
+</header>
+
+<div class="shell">
+  <aside class="side-left">
+    <div class="panel">
+      <h3>Categories</h3>
+      <div class="catlist" id="catList"></div>
+    </div>
+    <div class="panel">
+      <h3>Tags</h3>
+      <div class="tagcloud" id="tagCloud"></div>
+    </div>
+    <div class="panel">
+      <h3>Go premium</h3>
+      <div class="premium-box">Ad-free browsing, tip badges and a supporter flair.</div>
+      <button class="btn-secondary" style="width:100%;margin-top:10px" id="openPremium">See plans</button>
+    </div>
+  </aside>
+
+  <main id="mainView"></main>
+
+  <aside class="side-right">
+    <div class="panel">
+      <h3>Top contributors</h3>
+      <div id="contributorList"></div>
+    </div>
+    <div class="panel">
+      <h3>Forum stats</h3>
+      <div style="font-size:12.5px;color:var(--muted);line-height:2;">
+        <div>Threads <b style="color:var(--ink);float:right" id="statThreads"></b></div>
+        <div>Replies <b style="color:var(--ink);float:right" id="statReplies"></b></div>
+        <div>Members <b style="color:var(--ink);float:right">1,204</b></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- New thread modal -->
+<div class="modal-bg" id="modalNewThread">
+  <div class="modal">
+    <button class="closex" data-close>&times;</button>
+    <h2>Start a new thread</h2>
+    <div class="subtext">Markdown supported. Choose a category so people can find it.</div>
+    <label>Title</label>
+    <input type="text" id="ntTitle" placeholder="What's this about?">
+    <label>Category</label>
+    <select id="ntCategory"></select>
+    <label>Tags <span style="font-weight:400;color:var(--muted)">(click to toggle, up to 4)</span></label>
+    <div class="chiprow" id="ntTagChoices"></div>
+    <label>Post</label>
+    <textarea id="ntBody" placeholder="Write your post…"></textarea>
+    <div class="modalfoot">
+      <button class="btn-secondary" data-close>Cancel</button>
+      <button class="btn-primary" id="ntSubmit">Post thread</button>
+    </div>
+  </div>
+</div>
+
+<!-- Premium modal -->
+<div class="modal-bg" id="modalPremium">
+  <div class="modal">
+    <button class="closex" data-close>&times;</button>
+    <h2>Support The Annex</h2>
+    <div class="subtext">Choose a plan. Payment is handled by Stripe at checkout — this is a preview only.</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+      <label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:12px;font-weight:400">
+        <input type="radio" name="plan" checked> <span><b>Supporter</b> — $3/mo · ad-free, colored username</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:12px;font-weight:400">
+        <input type="radio" name="plan"> <span><b>Patron</b> — $8/mo · supporter perks + monthly tip credits</span>
+      </label>
+    </div>
+    <div class="modalfoot">
+      <button class="btn-secondary" data-close>Not now</button>
+      <button class="btn-primary" id="premiumSubmit">Continue to Stripe</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA (in-memory, resets on reload) ---------------- */
+const CATEGORIES = ["General","Show & Tell","Help","Off-topic","Announcements"];
+const ALL_TAGS = ["javascript","css","design","career","beginner","tools","accessibility","performance","meta"];
+
+const currentUser = {id:"u1", name:"Riya Malhotra", initials:"RM", rep:1240,
+  badges:["Helper","1yr member","Top 1%"],
+  bio:"Frontend dev, coffee enthusiast. Been lurking since the beta.", joined:"Mar 2024"};
+
+let users = {
+  u1: currentUser,
+  u2:{id:"u2",name:"Devon Cole",initials:"DC",rep:860},
+  u3:{id:"u3",name:"Priya Nair",initials:"PN",rep:410},
+  u4:{id:"u4",name:"Sam Okoye",initials:"SO",rep:2130},
+  u5:{id:"u5",name:"Ana Ruiz",initials:"AR",rep:95},
+};
+
+let threads = [
+  {id:1,title:"What's your go-to CSS layout method in 2026?",category:"General",tags:["css","design"],
+   author:"u4",time:"2h ago",pinned:true,
+   body:"Curious what people reach for now — still Flexbox/Grid combos, or has something new taken over your default workflow? Share your stack and why.",
+   votes:34,myVote:0,
+   replies:[
+     {id:101,author:"u2",time:"1h ago",body:"Grid for page-level layout, flexbox for components. Container queries changed everything for me this year.",votes:12,myVote:0,replies:[
+        {id:1011,author:"u1",time:"40m ago",body:"Same here — container queries finally killed most of my media-query hacks.",votes:5,myVote:0,replies:[]}
+     ]},
+     {id:102,author:"u3",time:"55m ago",body:"Still mostly flexbox honestly, grid only when I need real 2D layout.",votes:4,myVote:0,replies:[]},
+   ]},
+  {id:2,title:"Struggling with async/await error handling — best practices?",category:"Help",tags:["javascript","beginner"],
+   author:"u5",time:"4h ago",pinned:false,
+   body:"I keep writing try/catch around every single call and it feels repetitive. How do you structure error handling in larger async codebases?",
+   votes:18,myVote:0,
+   replies:[
+     {id:201,author:"u4",time:"3h ago",body:"Wrap at the boundary (route handler, event handler) rather than every function. Let errors bubble up.",votes:9,myVote:0,replies:[]},
+   ]},
+  {id:3,title:"Show & tell: built a tiny markdown editor for my blog",category:"Show & Tell",tags:["javascript","tools"],
+   author:"u2",time:"1d ago",pinned:false,
+   body:"Wanted something lighter than existing editors, ended up with ~400 lines vanilla JS. Happy to share the repo if anyone's interested.",
+   votes:41,myVote:0,
+   replies:[]},
+  {id:4,title:"Reminder: be kind — new report system is live",category:"Announcements",tags:["meta"],
+   author:"u1",time:"2d ago",pinned:true,
+   body:"You can now flag any post for moderator review from the reply menu. Please use it for genuine issues, not disagreements.",
+   votes:22,myVote:0,
+   replies:[]},
+  {id:5,title:"Any accessibility auditing tools you actually trust?",category:"Help",tags:["accessibility","tools"],
+   author:"u3",time:"3d ago",pinned:false,
+   body:"Automated tools catch maybe 30% of real issues in my experience. What do you pair them with?",
+   votes:15,myVote:0,
+   replies:[]},
+];
+
+let reports = [
+  {id:1,content:"Comment calling another member's code \"garbage\" with no constructive feedback.",reason:"Harassment",thread:"What's your go-to CSS layout method",author:"u5"},
+  {id:2,content:"Off-topic link spam in a Help thread reply.",reason:"Spam",thread:"Struggling with async/await error handling",author:"u3"},
+];
+
+let state = {view:"home", activeCategory:"All", activeTag:null, search:"", sort:"hot", currentThread:null, currentProfile:null};
+
+/* ---------------- HELPERS ---------------- */
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+function u(id){return users[id]||{name:"Unknown",initials:"??",rep:0};}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
+function threadReplyCount(t){let c=0;const walk=r=>{c++;r.replies.forEach(walk);};t.replies.forEach(walk);return c;}
+function escapeHtml(s){return s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function renderMd(text){
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+    .replace(/\*(.+?)\*/g,"<i>$1</i>")
+    .replace(/`(.+?)`/g,"<code style='background:var(--paper-dim);padding:1px 5px;border-radius:4px;font-size:.9em'>$1</code>")
+    .replace(/\n/g,"<br>");
+}
+
+/* ---------------- SIDEBAR ---------------- */
+function renderSidebar(){
+  const cl = $("#catList");
+  cl.innerHTML = ["All",...CATEGORIES].map(c=>{
+    const count = c==="All" ? threads.length : threads.filter(t=>t.category===c).length;
+    return `<button data-cat="${c}" class="${state.activeCategory===c?'active':''}"><span>${c}</span><span class="count">${count}</span></button>`;
+  }).join("");
+  cl.querySelectorAll("button").forEach(b=>b.onclick=()=>{state.activeCategory=b.dataset.cat;state.view="home";render();});
+
+  const tc = $("#tagCloud");
+  tc.innerHTML = ALL_TAGS.map(t=>`<span class="tag ${state.activeTag===t?'active':''}" data-tag="${t}">#${t}</span>`).join("");
+  tc.querySelectorAll(".tag").forEach(el=>el.onclick=()=>{
+    state.activeTag = state.activeTag===el.dataset.tag ? null : el.dataset.tag;
+    state.view="home"; render();
+  });
+
+  const cList = $("#contributorList");
+  const top = Object.values(users).sort((a,b)=>b.rep-a.rep).slice(0,5);
+  cList.innerHTML = top.map(usr=>`
+    <div class="contributor" data-user="${usr.id}" style="cursor:pointer">
+      <div class="avatar">${usr.initials}</div><span>${usr.name}</span>
+      <span class="rep">${usr.rep}</span>
+    </div>`).join("");
+  cList.querySelectorAll("[data-user]").forEach(el=>el.onclick=()=>{state.currentProfile=el.dataset.user;state.view="profile";render();});
+
+  $("#statThreads").textContent = threads.length;
+  $("#statReplies").textContent = threads.reduce((s,t)=>s+threadReplyCount(t),0);
+}
+
+/* ---------------- NAV ---------------- */
+function updateNav(){
+  $$(".navbtn").forEach(b=>b.classList.toggle("active", b.dataset.view===state.view));
+}
+
+/* ---------------- HOME VIEW ---------------- */
+function filteredThreads(){
+  let list = [...threads];
+  if(state.activeCategory!=="All") list = list.filter(t=>t.category===state.activeCategory);
+  if(state.activeTag) list = list.filter(t=>t.tags.includes(state.activeTag));
+  if(state.search.trim()){
+    const q = state.search.toLowerCase();
+    list = list.filter(t=> t.title.toLowerCase().includes(q) || t.body.toLowerCase().includes(q) || t.tags.some(tg=>tg.includes(q)));
+  }
+  list.sort((a,b)=>{
+    if(a.pinned!==b.pinned) return a.pinned?-1:1;
+    if(state.sort==="new") return b.id-a.id;
+    if(state.sort==="top") return b.votes-a.votes;
+    return (b.votes+threadReplyCount(b)*2) - (a.votes+threadReplyCount(a)*2); // hot
+  });
+  return list;
+}
+
+function homeView(){
+  const list = filteredThreads();
+  return `
+    <div class="main-header">
+      <div>
+        <h1>${state.activeCategory==="All"?"All threads":state.activeCategory}</h1>
+        <div class="sub">${list.length} thread${list.length!==1?"s":""}${state.activeTag?` tagged #${state.activeTag}`:""}${state.search?` matching "${escapeHtml(state.search)}"`:""}</div>
+      </div>
+      <div class="sortbar">
+        ${["hot","new","top"].map(s=>`<button data-sort="${s}" class="${state.sort===s?'active':''}">${s[0].toUpperCase()+s.slice(1)}</button>`).join("")}
+      </div>
+    </div>
+    <div id="threadList">
+      ${list.length? list.map(threadCard).join("") : `<div class="empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <div>No threads match. Try a different category or tag.</div></div>`}
+    </div>`;
+}
+
+function threadCard(t){
+  const author = u(t.author);
+  return `
+  <div class="thread" data-thread="${t.id}">
+    <div class="votecol" data-static>
+      <button class="votebtn up ${t.myVote===1?'on':''}" data-vote="up" data-thread="${t.id}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4l8 9h-5v7h-6v-7H4z"/></svg>
+      </button>
+      <span class="votecount">${t.votes}</span>
+      <button class="votebtn down ${t.myVote===-1?'on':''}" data-vote="down" data-thread="${t.id}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20l-8-9h5V4h6v7h5z"/></svg>
+      </button>
+    </div>
+    <div class="threadbody">
+      <div class="threadtitle">
+        ${t.pinned?`<span class="pin-badge"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l1.5 5.5L19 9l-4 3 1 6-4-3-4 3 1-6-4-3 5.5-1.5z"/></svg>Pinned</span>`:""}
+        ${escapeHtml(t.title)}
+      </div>
+      <div class="threadmeta">
+        <span class="cat-chip">${t.category}</span>
+        <span>by <b>${author.name}</b></span><span>·</span><span>${t.time}</span>
+        <span class="replycount">${threadReplyCount(t)} repl${threadReplyCount(t)===1?"y":"ies"}</span>
+      </div>
+      <p class="threadsnippet">${escapeHtml(t.body.slice(0,140))}${t.body.length>140?"…":""}</p>
+      <div class="threadtags">${t.tags.map(tg=>`<span class="tag">#${tg}</span>`).join("")}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- THREAD DETAIL ---------------- */
+function replyTemplate(r, depth){
+  const author = u(r.author);
+  return `
+  <div class="reply" style="margin-left:${depth>0?18:0}px">
+    <div class="card">
+      <div class="replyhead">
+        <div class="avatar" style="width:22px;height:22px;font-size:10px">${author.initials}</div>
+        <b>${author.name}</b> ${author.rep>1500?'<span class="badge-mini">TOP</span>':''} · ${r.time}
+      </div>
+      <div style="font-size:13.5px;line-height:1.6">${renderMd(r.body)}</div>
+      <div class="replyactions">
+        <button data-rvote="up" data-reply="${r.id}"><svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4l8 9h-5v7h-6v-7H4z"/></svg></button>
+        <span class="vc">${r.votes}</span>
+        <button data-rvote="down" data-reply="${r.id}"><svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20l-8-9h5V4h6v7h5z"/></svg></button>
+        <button data-replyto="${r.id}">Reply</button>
+        <button data-report="${r.id}">Flag</button>
+      </div>
+      <div class="inline-reply-slot" data-slot="${r.id}"></div>
+    </div>
+    ${r.replies.map(rr=>replyTemplate(rr, depth+1)).join("")}
+  </div>`;
+}
+
+function threadView(){
+  const t = threads.find(x=>x.id===state.currentThread);
+  if(!t) return `<div class="empty">Thread not found.</div>`;
+  const author = u(t.author);
+  return `
+  <a class="backlink" id="backHome"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg> Back to threads</a>
+  <div class="op">
+    <div class="threadmeta"><span class="cat-chip">${t.category}</span>${t.pinned?'<span class="pin-badge">Pinned</span>':''}</div>
+    <h1>${escapeHtml(t.title)}</h1>
+    <div class="threadmeta" style="margin-bottom:16px">
+      <div class="avatar" style="width:24px;height:24px;font-size:10px">${author.initials}</div>
+      <span>by <b>${author.name}</b></span><span>·</span><span>${t.time}</span>
+    </div>
+    <div class="op-content">${renderMd(t.body)}</div>
+    <div class="threadtags" style="margin-top:14px">${t.tags.map(tg=>`<span class="tag">#${tg}</span>`).join("")}</div>
+    <div class="replyactions" style="margin-top:16px">
+      <button data-vote="up" data-thread="${t.id}"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4l8 9h-5v7h-6v-7H4z"/></svg></button>
+      <span class="vc">${t.votes}</span>
+      <button data-vote="down" data-thread="${t.id}"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20l-8-9h5V4h6v7h5z"/></svg></button>
+      <button id="pinToggle">${t.pinned?'Unpin':'Pin'} thread</button>
+      <button data-report="op-${t.id}">Flag</button>
+    </div>
+  </div>
+
+  <div class="mdtoolbar">
+    <button data-md="**">B</button><button data-md="*" style="font-style:italic">i</button><button data-md="\`">&lt;/&gt;</button>
+  </div>
+  <div class="replyform">
+    <textarea id="rootReplyText" placeholder="Write a reply… supports **bold**, *italic*, \`code\`"></textarea>
+    <button class="postbtn" id="rootReplySubmit">Post reply</button>
+  </div>
+
+  <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">${threadReplyCount(t)} repl${threadReplyCount(t)===1?"y":"ies"}</h3>
+  <div id="repliesWrap">${t.replies.length? t.replies.map(r=>replyTemplate(r,0)).join("") : `<div class="empty">No replies yet — be the first.</div>`}</div>
+  `;
+}
+
+/* ---------------- PROFILE ---------------- */
+function profileView(){
+  const uid = state.currentProfile || currentUser.id;
+  const p = u(uid);
+  const authored = threads.filter(t=>t.author===uid);
+  return `
+  <a class="backlink" id="backHome"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg> Back to threads</a>
+  <div class="profile-hero">
+    <div class="avatar">${p.initials}</div>
+    <div>
+      <h2 style="margin:0 0 3px">${p.name}</h2>
+      <div style="font-size:13px;color:var(--muted)">${p.bio||"Member of The Annex."} ${p.joined?`· Joined ${p.joined}`:""}</div>
+      <div class="badgelist">${(p.badges||["Member"]).map(b=>`<span class="badge">${b}</span>`).join("")}</div>
+    </div>
+  </div>
+  <div class="statgrid">
+    <div class="stat"><b>${p.rep}</b><span>Reputation</span></div>
+    <div class="stat"><b>${authored.length}</b><span>Threads</span></div>
+    <div class="stat"><b>${threads.reduce((s,t)=>s+t.replies.filter(r=>r.author===uid).length,0)}</b><span>Replies</span></div>
+    <div class="stat"><b>${(p.badges||[]).length}</b><span>Badges</span></div>
+  </div>
+  <div class="panel">
+    <h3>Post history</h3>
+    ${authored.length? authored.map(t=>`<div class="thread" data-thread="${t.id}" style="box-shadow:none">
+        <div class="threadbody"><div class="threadtitle">${escapeHtml(t.title)}</div>
+        <div class="threadmeta"><span class="cat-chip">${t.category}</span><span>${t.time}</span><span class="replycount">${threadReplyCount(t)} replies</span></div></div>
+      </div>`).join("") : `<div style="color:var(--muted);font-size:13px;padding:10px 0">No threads posted yet.</div>`}
+  </div>`;
+}
+
+/* ---------------- MODERATION ---------------- */
+function modView(){
+  return `
+  <div class="main-header"><div><h1>Moderation queue</h1><div class="sub">${reports.length} open report${reports.length!==1?"s":""}</div></div></div>
+  ${reports.length? reports.map(r=>`
+    <div class="modrow">
+      <span class="flagreason">${r.reason}</span>
+      <div class="content"><b>${r.thread}</b> — "${escapeHtml(r.content)}" <span style="color:var(--muted)">flagged re: ${u(r.author).name}</span></div>
+      <div class="modactions">
+        <button class="btn-dismiss" data-mod="dismiss" data-report="${r.id}">Dismiss</button>
+        <button class="btn-remove" data-mod="remove" data-report="${r.id}">Remove content</button>
+      </div>
+    </div>`).join("") : `<div class="empty">Queue is clear. Nice work.</div>`}
+  `;
+}
+
+/* ---------------- MESSAGES (mock) ---------------- */
+let dms = [
+  {from:"u4",text:"Hey — thanks for the CSS thread, super helpful.",time:"1h ago"},
+  {from:"u2",text:"Are you going to open-source that markdown editor?",time:"5h ago"},
+];
+function messagesView(){
+  return `
+  <div class="main-header"><div><h1>Private messages</h1><div class="sub">Direct messages between community members</div></div></div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    ${dms.map(m=>`<div style="display:flex;gap:10px;align-items:flex-start">
+      <div class="avatar" style="width:30px;height:30px;font-size:12px">${u(m.from).initials}</div>
+      <div><b style="font-size:13px">${u(m.from).name}</b> <span style="color:var(--muted);font-size:12px">${m.time}</span>
+      <div style="font-size:13.5px;margin-top:2px">${escapeHtml(m.text)}</div></div>
+    </div>`).join("")}
+  </div>
+  <div class="replyform">
+    <textarea id="dmText" placeholder="Send a message…" style="border-radius:8px"></textarea>
+    <button class="postbtn" id="dmSend">Send</button>
+  </div>`;
+}
+
+/* ---------------- ANALYTICS ---------------- */
+function analyticsView(){
+  const byCat = CATEGORIES.map(c=>({c, n:threads.filter(t=>t.category===c).length}));
+  const maxN = Math.max(1,...byCat.map(x=>x.n));
+  const totalReplies = threads.reduce((s,t)=>s+threadReplyCount(t),0);
+  const totalVotes = threads.reduce((s,t)=>s+t.votes,0);
+  return `
+  <div class="main-header"><div><h1>Analytics</h1><div class="sub">Engagement across the forum</div></div></div>
+  <div class="metricgrid">
+    <div class="metric"><span>Threads</span><b>${threads.length}</b></div>
+    <div class="metric"><span>Replies</span><b>${totalReplies}</b></div>
+    <div class="metric"><span>Total votes</span><b>${totalVotes}</b></div>
+    <div class="metric"><span>Active members</span><b>${Object.keys(users).length}</b></div>
+  </div>
+  <div class="barchart">
+    <h3 style="font-family:'Fraunces';font-weight:500;font-size:15px;margin:0 0 14px">Threads by category</h3>
+    ${byCat.map(x=>`<div class="bar-row"><div class="lbl">${x.c}</div><div class="bar-track"><div class="bar-fill" style="width:${(x.n/maxN*100)}%"></div></div><div class="bar-val">${x.n}</div></div>`).join("")}
+  </div>`;
+}
+
+/* ---------------- MAIN RENDER ---------------- */
+function render(){
+  renderSidebar(); updateNav();
+  const m = $("#mainView");
+  if(state.view==="home") m.innerHTML = homeView();
+  else if(state.view==="thread") m.innerHTML = threadView();
+  else if(state.view==="profile") m.innerHTML = profileView();
+  else if(state.view==="mod") m.innerHTML = modView();
+  else if(state.view==="messages") m.innerHTML = messagesView();
+  else if(state.view==="analytics") m.innerHTML = analyticsView();
+  bindDynamic();
+}
+
+/* ---------------- EVENT BINDING ---------------- */
+function findReplyById(list, id){
+  for(const r of list){ if(r.id===id) return r; const f=findReplyById(r.replies,id); if(f) return f; }
+  return null;
+}
+
+function bindDynamic(){
+  $$("[data-vote]").forEach(b=>b.onclick = e=>{
+    e.stopPropagation();
+    const tid = +b.dataset.thread; const t = threads.find(x=>x.id===tid);
+    const dir = b.dataset.vote==="up"?1:-1;
+    t.votes -= t.myVote; // undo previous
+    t.myVote = (t.myVote===dir)?0:dir;
+    t.votes += t.myVote;
+    render();
+  });
+  $$("[data-rvote]").forEach(b=>b.onclick = e=>{
+    e.stopPropagation();
+    const t = threads.find(x=>x.id===state.currentThread);
+    const r = findReplyById(t.replies, +b.dataset.reply);
+    const dir = b.dataset.rvote==="up"?1:-1;
+    r.votes -= r.myVote||0;
+    r.myVote = (r.myVote===dir)?0:dir;
+    r.votes += r.myVote;
+    render();
+  });
+  $$("[data-thread]").forEach(el=>{
+    if(el.hasAttribute("data-vote")) return;
+    el.onclick = ()=>{ state.currentThread=+el.dataset.thread; state.view="thread"; render(); };
+  });
+  const back = $("#backHome"); if(back) back.onclick = ()=>{state.view="home";render();};
+  $$("[data-sort]").forEach(b=>b.onclick=()=>{state.sort=b.dataset.sort;render();});
+
+  const pinBtn = $("#pinToggle");
+  if(pinBtn) pinBtn.onclick = ()=>{
+    const t = threads.find(x=>x.id===state.currentThread); t.pinned=!t.pinned; toast(t.pinned?"Thread pinned":"Thread unpinned"); render();
+  };
+
+  const rootSubmit = $("#rootReplySubmit");
+  if(rootSubmit) rootSubmit.onclick = ()=>{
+    const ta = $("#rootReplyText"); const val = ta.value.trim();
+    if(!val){ toast("Write something first"); return; }
+    const t = threads.find(x=>x.id===state.currentThread);
+    t.replies.push({id:Date.now(),author:currentUser.id,time:"just now",body:val,votes:1,myVote:1,replies:[]});
+    toast("Reply posted"); render();
+  };
+  $$("[data-md]").forEach(b=>b.onclick=()=>{
+    const ta = $("#rootReplyText"); const wrap=b.dataset.md;
+    const s=ta.selectionStart, e=ta.selectionEnd;
+    ta.value = ta.value.slice(0,s)+wrap+ta.value.slice(s,e)+wrap+ta.value.slice(e);
+    ta.focus();
+  });
+  $$("[data-replyto]").forEach(b=>b.onclick=()=>{
+    const slot = document.querySelector(`[data-slot="${b.dataset.replyto}"]`);
+    if(slot.querySelector("textarea")){ slot.innerHTML=""; return; }
+    slot.innerHTML = `<div style="margin-top:8px"><textarea style="width:100%;border:1px solid var(--line);border-radius:7px;padding:8px;font-family:inherit;font-size:13px;min-height:50px"></textarea>
+      <button class="postbtn" style="margin-top:6px;font-size:12px;padding:6px 14px">Reply</button></div>`;
+    slot.querySelector(".postbtn").onclick = ()=>{
+      const val = slot.querySelector("textarea").value.trim();
+      if(!val){toast("Write something first");return;}
+      const t = threads.find(x=>x.id===state.currentThread);
+      const parent = findReplyById(t.replies, +b.dataset.replyto);
+      parent.replies.push({id:Date.now(),author:currentUser.id,time:"just now",body:val,votes:1,myVote:1,replies:[]});
+      toast("Reply posted"); render();
+    };
+  });
+  $$("[data-report]").forEach(b=>b.onclick=(e)=>{e.stopPropagation();toast("Reported — a moderator will review this.");});
+  $$("[data-mod]").forEach(b=>b.onclick=()=>{
+    reports = reports.filter(r=>r.id !== +b.dataset.report);
+    toast(b.dataset.mod==="remove"?"Content removed":"Report dismissed");
+    render();
+  });
+  const dmSend = $("#dmSend");
+  if(dmSend) dmSend.onclick = ()=>{
+    const ta=$("#dmText"); if(!ta.value.trim()){toast("Write a message first");return;}
+    dms.push({from:currentUser.id,text:ta.value.trim(),time:"just now"}); render();
+  };
+}
+
+/* ---------------- TOP NAV / MODALS ---------------- */
+$$(".topnav .navbtn[data-view]").forEach(b=>b.onclick=()=>{state.view=b.dataset.view; state.currentThread=null; render();});
+$("#openProfile").onclick = ()=>{state.currentProfile=currentUser.id; state.view="profile"; render();};
+$("#searchInput").addEventListener("input", e=>{state.search=e.target.value; state.view="home"; render();});
+
+function openModal(id){ $(id).classList.add("open"); }
+function closeModals(){ $$(".modal-bg").forEach(m=>m.classList.remove("open")); }
+$$("[data-close]").forEach(b=>b.onclick=closeModals);
+$$(".modal-bg").forEach(m=>m.addEventListener("click", e=>{ if(e.target===m) closeModals(); }));
+
+$("#openNewThread").onclick = ()=>{
+  $("#ntCategory").innerHTML = CATEGORIES.map(c=>`<option>${c}</option>`).join("");
+  const tw = $("#ntTagChoices");
+  let picked = [];
+  tw.innerHTML = ALL_TAGS.map(t=>`<span class="tag" data-t="${t}">#${t}</span>`).join("");
+  tw.querySelectorAll(".tag").forEach(el=>el.onclick=()=>{
+    const t = el.dataset.t;
+    if(picked.includes(t)){ picked = picked.filter(x=>x!==t); el.classList.remove("active"); }
+    else if(picked.length<4){ picked.push(t); el.classList.add("active"); }
+    tw.dataset.picked = JSON.stringify(picked);
+  });
+  tw.dataset.picked = "[]";
+  $("#ntTitle").value=""; $("#ntBody").value="";
+  openModal("#modalNewThread");
+};
+$("#ntSubmit").onclick = ()=>{
+  const title = $("#ntTitle").value.trim();
+  const body = $("#ntBody").value.trim();
+  if(!title || !body){ toast("Add a title and a post"); return; }
+  const picked = JSON.parse($("#ntTagChoices").dataset.picked||"[]");
+  threads.unshift({id:Date.now(),title,category:$("#ntCategory").value,tags:picked,
+    author:currentUser.id,time:"just now",pinned:false,body,votes:1,myVote:1,replies:[]});
+  closeModals(); toast("Thread posted"); state.view="home"; render();
+};
+$("#openPremium").onclick = ()=>openModal("#modalPremium");
+$("#premiumSubmit").onclick = ()=>{ closeModals(); toast("This is a preview — no real payment was made."); };
+
+render();
+</script>
+</body>
+</html>
